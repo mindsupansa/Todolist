@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แดชบอร์ดงาน</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0efe9;color:#1a1a18;min-height:100vh}
+.page{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+.page-title{font-size:22px;font-weight:500}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-size:13px;padding:7px 14px;border:0.5px solid rgba(0,0,0,0.22);border-radius:8px;background:#fff;color:#1a1a18;cursor:pointer;font-family:inherit;transition:background 0.15s}
+.btn:hover{background:#e8e8e5}
+.btn-green{background:#639922;color:#fff;border-color:#3B6D11}
+.btn-green:hover{background:#3B6D11}
+.btn-blue{background:#185FA5;color:#fff;border-color:#0C447C}
+.btn-blue:hover{background:#0C447C}
+
+/* summary */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+.stat{background:#fff;border:0.5px solid rgba(0,0,0,0.1);border-radius:10px;padding:14px 16px;text-align:center}
+.stat-num{font-size:28px;font-weight:500}
+.stat-lbl{font-size:12px;color:#5f5e5a;margin-top:3px}
+.progress-bar{height:5px;background:rgba(0,0,0,0.1);border-radius:3px;margin-bottom:1.8rem;overflow:hidden}
+.progress-fill{height:5px;background:#639922;border-radius:3px;transition:width 0.4s}
+
+/* tabs */
+.tabs{display:flex;gap:0;margin-bottom:1.2rem;border-bottom:1px solid rgba(0,0,0,0.12)}
+.tab{font-size:14px;padding:8px 20px;cursor:pointer;border:none;background:none;color:#5f5e5a;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:#1a1a18;font-weight:500;border-bottom-color:#1a1a18}
+
+/* kanban */
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0.5rem 0}
+.col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.col-title{font-size:12px;font-weight:500;color:#5f5e5a;letter-spacing:0.05em;text-transform:uppercase}
+.badge{font-size:12px;font-weight:500;padding:2px 8px;border-radius:20px}
+.badge-pending{background:#FAECE7;color:#993C1D}
+.badge-doing{background:#E6F1FB;color:#185FA5}
+.badge-done{background:#EAF3DE;color:#3B6D11}
+.col{background:#e4e4e0;border-radius:12px;padding:12px;min-height:280px}
+.col-line{width:100%;height:3px;border-radius:2px;margin-bottom:12px}
+.line-pending{background:#D85A30}
+.line-doing{background:#378ADD}
+.line-done{background:#639922}
+.task-card{background:#fff;border:0.5px solid rgba(0,0,0,0.1);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:grab}
+.task-card:active{cursor:grabbing;opacity:0.7}
+.task-card.dragging{opacity:0.35}
+.task-card.drag-over{border:1.5px dashed rgba(0,0,0,0.25)}
+.task-name{font-size:14px;font-weight:500;margin-bottom:4px;line-height:1.4}
+.task-tag{font-size:11px;padding:2px 7px;border-radius:20px;display:inline-block;margin-top:4px}
+.tag-design{background:#FBEAF0;color:#993556}
+.tag-dev{background:#EEEDFE;color:#3C3489}
+.tag-qa{background:#FAEEDA;color:#854F0B}
+.tag-admin{background:#E1F5EE;color:#0F6E56}
+.task-note{font-size:12px;color:#5f5e5a;margin-top:5px;padding:5px 7px;background:#f5f5f3;border-radius:6px;line-height:1.4;word-break:break-word}
+.note-textarea{width:100%;font-size:12px;padding:5px 7px;border:0.5px solid rgba(0,0,0,0.18);border-radius:6px;background:#f5f5f3;color:#1a1a18;font-family:inherit;resize:none;line-height:1.4;margin-top:4px}
+.note-textarea:focus{outline:none;border-color:rgba(0,0,0,0.35);background:#fff}
+.task-meta{font-size:12px;color:#888780;margin-top:6px}
+.add-input-k{width:100%;font-size:13px;padding:7px 10px;border:0.5px solid rgba(0,0,0,0.2);border-radius:8px;background:#fff;color:#1a1a18;outline:none;font-family:inherit}
+.add-btn-k{width:100%;margin-top:6px;font-size:13px;padding:6px;border:0.5px dashed rgba(0,0,0,0.18);border-radius:8px;background:transparent;color:#888780;cursor:pointer;font-family:inherit}
+.add-btn-k:hover{background:rgba(0,0,0,0.05);color:#5f5e5a}
+.empty-hint{font-size:13px;color:#aaa;text-align:center;padding:24px 0}
+.del-k{float:right;font-size:11px;color:#aaa;background:none;border:none;cursor:pointer;line-height:1}
+.del-k:hover{color:#E24B4A}
+.tag-sel-k{font-size:12px;padding:3px 6px;border:0.5px solid rgba(0,0,0,0.18);border-radius:6px;background:#fff;color:#5f5e5a;font-family:inherit;width:100%;margin-top:4px}
+.conf-row{display:flex;gap:6px;margin-top:6px}
+
+/* table view */
+.tbl-wrap{overflow-x:auto;margin-top:0.5rem}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th{background:#e4e4e0;color:#5f5e5a;font-weight:500;font-size:12px;padding:9px 10px;text-align:left;border-bottom:1px solid rgba(0,0,0,0.15);white-space:nowrap}
+td{padding:7px 10px;border-bottom:0.5px solid rgba(0,0,0,0.08);vertical-align:middle}
+tr:hover td{background:#fafaf8}
+.days-pill{font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;display:inline-block;white-space:nowrap}
+.dp-red{background:#FCEBEB;color:#A32D2D}
+.dp-amber{background:#FAEEDA;color:#854F0B}
+.dp-green{background:#EAF3DE;color:#3B6D11}
+.dp-gray{background:#F1EFE8;color:#5F5E5A}
+.bar-wrap{background:rgba(0,0,0,0.08);border-radius:3px;height:7px;flex:1;min-width:50px}
+.bar-fill{height:7px;border-radius:3px;transition:width 0.3s}
+.pct-cell{display:flex;align-items:center;gap:6px}
+.tbl-input{font-size:12px;padding:3px 6px;border:0.5px solid rgba(0,0,0,0.18);border-radius:6px;background:transparent;color:#1a1a18;font-family:inherit}
+.status-sel{font-size:12px;padding:3px 6px;border:0.5px solid rgba(0,0,0,0.18);border-radius:6px;background:transparent;color:#1a1a18;font-family:inherit;width:100%}
+.del-t{background:none;border:none;cursor:pointer;color:#aaa;font-size:14px;padding:0 4px}
+.del-t:hover{color:#E24B4A}
+.add-row-btn{font-size:13px;padding:5px 14px;border:0.5px dashed rgba(0,0,0,0.2);border-radius:8px;background:transparent;color:#888780;cursor:pointer;font-family:inherit;margin-top:10px}
+.add-row-btn:hover{background:rgba(0,0,0,0.04)}
+
+/* section label */
+.section-label{font-size:12px;font-weight:500;color:#5f5e5a;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:10px;margin-top:0.2rem}
+</style>
+</head>
+<body>
+<div class="page" id="mainContent">
+
+  <div class="topbar">
+    <span class="page-title">📋 แดชบอร์ดงาน</span>
+    <div class="btn-group">
+      <button class="btn" id="saveBtn" onclick="saveData()">💾 บันทึก</button>
+      <button class="btn btn-green" onclick="exportExcel()">📊 Excel / CSV</button>
+      <button class="btn btn-blue" onclick="exportImage()">🖼️ รูปภาพ</button>
+    </div>
+  </div>
+  <div id="saveToast" style="display:none;position:fixed;bottom:24px;right:24px;background:#1a1a18;color:#fff;font-size:13px;padding:10px 18px;border-radius:10px;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,0.18)">✅ บันทึกข้อมูลแล้ว</div>
+
+  <div class="summary" id="summary"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tab-kanban" onclick="switchTab('kanban')">🗃️ กระดานงาน</button>
+    <button class="tab" id="tab-table" onclick="switchTab('table')">📄 ตารางงาน</button>
+  </div>
+
+  <!-- KANBAN -->
+  <div id="view-kanban">
+    <div class="board" id="board"></div>
+  </div>
+
+  <!-- TABLE -->
+  <div id="view-table" style="display:none">
+    <div class="tbl-wrap">
+      <table id="tbl">
+        <colgroup>
+          <col style="width:28px">
+          <col style="width:115px">
+          <col style="width:90px">
+          <col style="width:120px">
+          <col style="width:120px">
+          <col style="width:58px">
+          <col style="width:95px">
+          <col style="width:95px">
+          <col style="width:115px">
+          <col style="width:130px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th></th>
+            <th>📝 ชื่องาน</th>
+            <th>👤 ผู้รับผิดชอบ</th>
+            <th>📋 รายละเอียด</th>
+            <th>⏰ คงเหลือ</th>
+            <th>🟢 เริ่มทำวันที่</th>
+            <th>🔴 ทำถึงวันที่</th>
+            <th>🔖 สถานะ</th>
+            <th>📈 ความคืบหน้า (%)</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <button class="add-row-btn" onclick="addTableRow()">✨ เพิ่มงาน</button>
+  </div>
+
+</div>
+
+<script>
+/* ─── shared data ─── */
+const STATUSES  = ['🌱 เริ่มเร็วๆนี้','🔥 ลงมือทำ','🗺️ กำลังวางแผน','✂️ ตัดงบแผน','✅ เสร็จเรียบร้อย'];
+const STATUS_COLOR = {'✅ เสร็จเรียบร้อย':'#639922','🔥 ลงมือทำ':'#378ADD','🗺️ กำลังวางแผน':'#EF9F27','✂️ ตัดงบแผน':'#E24B4A','🌱 เริ่มเร็วๆนี้':'#7F77DD'};
+const STATUS_TO_COL = {'🌱 เริ่มเร็วๆนี้':'pending','🔥 ลงมือทำ':'doing','🗺️ กำลังวางแผน':'doing','✂️ ตัดงบแผน':'pending','✅ เสร็จเรียบร้อย':'done'};
+
+let tasks = [
+  {id:1, name:'ออกแบบ UI หน้า Dashboard', col:'done',    owner:'สมชาย', note:'', date:'26 เม.ย.', start:'2025-04-11', end:'2025-04-26', status:'✅ เสร็จเรียบร้อย', pct:100},
+  {id:2, name:'เขียน API สำหรับผู้ใช้',   col:'doing',   owner:'วิภา',  note:'กำลังทำส่วน authentication', date:'25 เม.ย.', start:'2025-04-03', end:'2025-05-10', status:'🔥 ลงมือทำ', pct:50},
+  {id:3, name:'ทดสอบระบบ Login',           col:'doing',   owner:'ธนา',  note:'รอ API จาก Backend', date:'24 เม.ย.', start:'2025-04-08', end:'2025-05-15', status:'🗺️ กำลังวางแผน', pct:25},
+  {id:4, name:'จัดทำเอกสารโปรเจกต์',       col:'pending', owner:'',     note:'', date:'27 เม.ย.', start:'2025-04-10', end:'2025-05-05', status:'🌱 เริ่มเร็วๆนี้', pct:0},
+  {id:5, name:'แก้ไข Bug หน้าสมัคร',      col:'done',    owner:'สมชาย', note:'', date:'23 เม.ย.', start:'2025-04-15', end:'2025-04-22', status:'✅ เสร็จเรียบร้อย', pct:100},
+  {id:6, name:'ประชุมทีม Sprint Review',   col:'done',    owner:'วิภา',  note:'', date:'22 เม.ย.', start:'2025-04-21', end:'2025-04-22', status:'✅ เสร็จเรียบร้อย', pct:100},
+  {id:7, name:'ทดสอบบน Mobile',            col:'doing',   owner:'ธนา',  note:'ติด issue บน iOS 17', date:'28 เม.ย.', start:'2025-04-20', end:'2025-05-20', status:'🔥 ลงมือทำ', pct:75},
+];
+let nid = 8;
+
+/* ─── utils ─── */
+function todayStr(){const d=new Date();const m=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];return `${d.getDate()} ${m[d.getMonth()]}`;}
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function daysLeft(end){return Math.ceil((new Date(end)-new Date())/(864e5));}
+function daysClass(d,status){if(status==='เสร็จเรียบร้อย'||d===null)return 'dp-gray';if(d<0)return 'dp-red';if(d<=3)return 'dp-amber';return 'dp-green';}
+function daysLabel(d,status){if(status==='เสร็จเรียบร้อย')return 'สำเร็จ';if(d<0)return `เกิน ${Math.abs(d)} วัน`;if(d===0)return 'วันนี้';return `${d} วัน`;}
+function barColor(p){if(p>=100)return '#639922';if(p>=75)return '#4DA6E0';if(p>=50)return '#EF9F27';return '#E24B4A';}
+
+/* ─── summary ─── */
+function renderSummary(){
+  const done=tasks.filter(t=>t.col==='done').length;
+  const doing=tasks.filter(t=>t.col==='doing').length;
+  const pend=tasks.filter(t=>t.col==='pending').length;
+  const pct=tasks.length?Math.round(tasks.reduce((s,t)=>s+t.pct,0)/tasks.length):0;
+  document.getElementById('summary').innerHTML=`
+    <div class="stat"><div class="stat-num" style="color:#D85A30">${pend}</div><div class="stat-lbl">📌 งานค้าง</div></div>
+    <div class="stat"><div class="stat-num" style="color:#378ADD">${doing}</div><div class="stat-lbl">⚡ กำลังดำเนินการ</div></div>
+    <div class="stat"><div class="stat-num" style="color:#639922">${done}</div><div class="stat-lbl">🎉 สำเร็จแล้ว</div></div>
+    <div class="stat"><div class="stat-num" style="color:#1a1a18">${pct}%</div><div class="stat-lbl">📈 เฉลี่ยความคืบหน้า</div></div>
+  `;
+  document.getElementById('progressFill').style.width=pct+'%';
+}
+
+/* ─── KANBAN ─── */
+const KCOLS=[
+  {id:'pending',label:'📌 งานค้าง',      badgeClass:'badge-pending',lineClass:'line-pending'},
+  {id:'doing',  label:'⚡ กำลังดำเนินการ',badgeClass:'badge-doing',  lineClass:'line-doing'},
+  {id:'done',   label:'🎉 สำเร็จแล้ว',   badgeClass:'badge-done',   lineClass:'line-done'},
+];
+let draggingId=null, addingKCol=null, addKTag={pending:'dev',doing:'dev',done:'dev'};
+
+function renderKanban(){
+  const vis=tasks;
+  document.getElementById('board').innerHTML=KCOLS.map(col=>{
+    const ct=vis.filter(t=>t.col===col.id);
+    const isAdding=addingKCol===col.id;
+    return `<div>
+      <div class="col-header">
+        <span class="col-title">${col.label}</span>
+        <span class="badge ${col.badgeClass}">${ct.length}</span>
+      </div>
+      <div class="col" id="kcol-${col.id}"
+        ondragover="kDragOver(event,'${col.id}')"
+        ondrop="kDrop(event,'${col.id}')"
+        ondragleave="kDragLeave(event)">
+        <div class="${col.lineClass} col-line"></div>
+        ${ct.length===0?'<div class="empty-hint">🌿 ยังไม่มีงาน</div>':''}
+        ${ct.map(t=>`
+          <div class="task-card" id="kc-${t.id}" draggable="true"
+            ondragstart="kDragStart(event,${t.id})" ondragend="kDragEnd(event)">
+            <button class="del-k" onclick="delTask(${t.id})">✕</button>
+            <div class="task-name">${t.name}</div>
+            ${t.owner?`<div class="task-meta">👤 ${t.owner}</div>`:''}
+            ${t.status!=='✅ เสร็จเรียบร้อย'?`
+              <textarea class="note-textarea" rows="2" placeholder="📋 รายละเอียด..."
+                ondragstart="event.stopPropagation()"
+                onchange="updTask(${t.id},'note',this.value)">${t.note||''}</textarea>
+            `:(t.note?`<div class="task-note">📋 ${t.note}</div>`:'')}
+            <div class="task-meta">${t.date}</div>
+          </div>`).join('')}
+        <div style="margin-top:4px">
+          ${isAdding?`
+            <input class="add-input-k" id="kNewName" placeholder="ชื่องาน..." onkeydown="kInputKey(event,'${col.id}')">
+            <input class="add-input-k" id="kNewOwner" placeholder="👤 ผู้รับผิดชอบ..." style="margin-top:6px" onkeydown="kInputKey(event,'${col.id}')">
+            <textarea class="note-textarea" id="kNewNote" rows="2" placeholder="📋 รายละเอียด..."></textarea>
+            <div class="conf-row">
+              <button class="add-btn-k" style="flex:1" onclick="kConfirm('${col.id}')">✨ เพิ่ม</button>
+              <button class="add-btn-k" style="flex:0 0 auto;padding:6px 12px" onclick="kCancel()">❌ ยกเลิก</button>
+            </div>
+          `:`<button class="add-btn-k" onclick="kStartAdd('${col.id}')">➕ เพิ่มงาน</button>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  if(addingKCol) setTimeout(()=>document.getElementById('kNewName')?.focus(),30);
+}
+
+function kStartAdd(col){addingKCol=col;renderKanban();}
+function kCancel(){addingKCol=null;renderKanban();}
+function kConfirm(col){
+  const n=(document.getElementById('kNewName')?.value||'').trim();
+  if(!n)return;
+  const owner=(document.getElementById('kNewOwner')?.value||'').trim();
+  const note=(document.getElementById('kNewNote')?.value||'').trim();
+  const iso=todayISO();
+  tasks.push({id:nid++,name:n,col,owner,note,date:todayStr(),start:iso,end:iso,status:'🌱 เริ่มเร็วๆนี้',pct:0});
+  addingKCol=null;
+  renderAll();
+}
+function kInputKey(e,col){if(e.key==='Enter')kConfirm(col);if(e.key==='Escape')kCancel();}
+function delTask(id){tasks=tasks.filter(t=>t.id!==id);renderAll();}
+function kDragStart(e,id){draggingId=id;setTimeout(()=>document.getElementById('kc-'+id)?.classList.add('dragging'),0);}
+function kDragEnd(){draggingId=null;document.querySelectorAll('.task-card').forEach(el=>el.classList.remove('dragging'));document.querySelectorAll('.col').forEach(el=>el.classList.remove('drag-over'));}
+function kDragOver(e,col){e.preventDefault();document.getElementById('kcol-'+col)?.classList.add('drag-over');}
+function kDragLeave(e){e.currentTarget?.classList.remove('drag-over');}
+function kDrop(e,col){
+  e.preventDefault();
+  document.querySelectorAll('.col').forEach(el=>el.classList.remove('drag-over'));
+  if(draggingId===null)return;
+  const t=tasks.find(t=>t.id===draggingId);
+  if(t){
+    t.col=col;
+    if(col==='done'){t.pct=100;t.status='✅ เสร็จเรียบร้อย';}
+    else if(col==='doing'){
+      if(t.status==='✅ เสร็จเรียบร้อย'||t.pct>=100){t.pct=60;}
+      else{t.pct=Math.max(t.pct,60);}
+      t.status='🔥 ลงมือทำ';
+    }
+    else if(col==='pending'){
+      if(t.status==='✅ เสร็จเรียบร้อย'||t.status==='🔥 ลงมือทำ'){t.pct=0;}
+      t.status='🌱 เริ่มเร็วๆนี้';
+    }
+  }
+  renderAll();
+}
+
+/* ─── TABLE ─── */
+function renderTable(){
+  const vis=tasks;
+  document.getElementById('tbody').innerHTML=vis.map(r=>{
+    const d=r.end?daysLeft(r.end):null;
+    const dc=daysClass(d,r.status);
+    const dl=r.end?daysLabel(d,r.status):'-';
+    const bc=barColor(r.pct);
+    const opts=STATUSES.map(s=>`<option value="${s}"${r.status===s?' selected':''}>${s}</option>`).join('');
+    return `<tr>
+      <td><button class="del-t" onclick="delTask(${r.id})">✕</button></td>
+      <td><input class="tbl-input" style="width:100%" type="text" value="${r.name}" onchange="updTask(${r.id},'name',this.value)"></td>
+      <td><input class="tbl-input" style="width:100%" type="text" value="${r.owner||''}" placeholder="ระบุชื่อ..." onchange="updTask(${r.id},'owner',this.value)"></td>
+      <td>${r.status!=='✅ เสร็จเรียบร้อย'
+        ?`<textarea class="note-textarea" rows="2" style="margin-top:0" placeholder="ระบุรายละเอียด..." onchange="updTask(${r.id},'note',this.value)">${r.note||''}</textarea>`
+        :`<span style="font-size:12px;color:#aaa">${r.note||'-'}</span>`
+      }</td>
+      <td><span class="days-pill ${dc}">${dl}</span></td>
+      <td><input class="tbl-input" style="width:100%" type="date" value="${r.start||''}" onchange="updTask(${r.id},'start',this.value)"></td>
+      <td><input class="tbl-input" style="width:100%" type="date" value="${r.end||''}" onchange="updTask(${r.id},'end',this.value)"></td>
+      <td>
+        <select class="status-sel" style="border-left:3px solid ${STATUS_COLOR[r.status]||'#888'}" onchange="updTask(${r.id},'status',this.value)">
+          ${opts}
+        </select>
+      </td>
+      <td>
+        <div class="pct-cell">
+          <div class="bar-wrap"><div class="bar-fill" style="width:${r.pct}%;background:${bc}"></div></div>
+          <input class="tbl-input" type="number" min="0" max="100" value="${r.pct}" style="width:46px;text-align:center" onchange="updTask(${r.id},'pct',this.value)">
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function updTask(id,field,val){
+  const r=tasks.find(r=>r.id===id);
+  if(!r)return;
+  if(field==='pct'){
+    r.pct=Math.min(100,Math.max(0,parseInt(val)||0));
+    if(r.pct===100){r.status='✅ เสร็จเรียบร้อย';r.col='done';}
+    else if(r.pct>0&&r.col==='pending'){r.col='doing';}
+  } else if(field==='status'){
+    r.status=val;
+    r.col=STATUS_TO_COL[val]||'pending';
+    if(val==='✅ เสร็จเรียบร้อย') r.pct=100;
+    else if(val==='🔥 ลงมือทำ')      r.pct = r.pct>=100 ? 60 : Math.max(r.pct, 60);
+    else if(val==='🗺️ กำลังวางแผน') r.pct = r.pct>=60  ? 30 : Math.max(r.pct, 30);
+    else if(val==='🌱 เริ่มเร็วๆนี้') r.pct = r.pct>0 ? r.pct : 0;
+    else if(val==='✂️ ตัดงบแผน')     r.pct = 0;
+  } else {
+    r[field]=val;
+  }
+  renderAll();
+}
+
+function addTableRow(){
+  const iso=todayISO();
+  tasks.push({id:nid++,name:'งานใหม่',col:'pending',owner:'',note:'',date:todayStr(),start:iso,end:iso,status:'🌱 เริ่มเร็วๆนี้',pct:0});
+  renderAll();
+}
+
+/* ─── tabs ─── */
+let currentTab='kanban';
+function switchTab(t){
+  currentTab=t;
+  document.getElementById('view-kanban').style.display=t==='kanban'?'':'none';
+  document.getElementById('view-table').style.display=t==='table'?'':'none';
+  document.getElementById('tab-kanban').classList.toggle('active',t==='kanban');
+  document.getElementById('tab-table').classList.toggle('active',t==='table');
+}
+
+/* ─── render all ─── */
+function renderAll(){renderSummary();renderKanban();renderTable();}
+
+/* ─── SAVE / LOAD ─── */
+const STORAGE_KEY='todo_dashboard_v1';
+
+function saveData(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({tasks, nid}));
+  const btn=document.getElementById('saveBtn');
+  const toast=document.getElementById('saveToast');
+  btn.textContent='✅ บันทึกแล้ว';
+  btn.style.background='#EAF3DE';
+  btn.style.borderColor='#3B6D11';
+  btn.style.color='#3B6D11';
+  toast.style.display='block';
+  setTimeout(()=>{
+    btn.textContent='💾 บันทึก';
+    btn.style.background='';
+    btn.style.borderColor='';
+    btn.style.color='';
+    toast.style.display='none';
+  }, 2000);
+}
+
+function loadData(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    if(saved){
+      const d=JSON.parse(saved);
+      if(d.tasks) tasks=d.tasks;
+      if(d.nid)   nid=d.nid;
+    }
+  }catch(e){}
+}
+
+/* ─── EXPORT EXCEL ─── */
+function exportExcel(){
+  const colMap={pending:'งานค้าง',doing:'กำลังดำเนินการ',done:'สำเร็จแล้ว'};
+  const headers=['ชื่องาน','ผู้รับผิดชอบ','รายละเอียด','สถานะคอลัมน์','เริ่มทำวันที่','ทำถึงวันที่','สถานะ','ความคืบหน้า (%)','วันที่บันทึก'];
+  const rows=tasks.map(t=>[
+    t.name,
+    t.owner||'',
+    t.note||'',
+    colMap[t.col]||t.col,
+    t.start||'',
+    t.end||'',
+    (t.status||'').replace(/[^\u0000-\uFFFF]/g,''),
+    t.pct,
+    t.date||'',
+  ]);
+
+  // Build CSV with BOM for Excel Thai encoding
+  const bom='\uFEFF';
+  const esc=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const csv=bom+[headers,...rows].map(r=>r.map(esc).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='todo_dashboard.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* ─── EXPORT IMAGE ─── */
+function exportImage(){
+  const el=document.getElementById('mainContent');
+  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#f0efe9'}).then(canvas=>{
+    const a=document.createElement('a');
+    a.download='todo_dashboard.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  });
+}
+
+loadData();
+renderAll();
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>แดชบอร์ดงาน</title>
+<title>To Do List | ทีมสำนักงาน</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -145,7 +145,7 @@ tr:hover td{background:#fafaf8}
             <th>👤 ผู้รับผิดชอบ</th>
             <th>📋 รายละเอียด</th>
             <th>⏰ คงเหลือ</th>
-            <th>🟢 เริ่มทำวันที่</th>
+            <th>📅 เริ่มทำวันที่</th>
             <th>🔴 ทำถึงวันที่</th>
             <th>🔖 สถานะ</th>
             <th>📈 ความคืบหน้า (%)</th>
@@ -203,7 +203,7 @@ function renderSummary(){
 const KCOLS=[
   {id:'pending',label:'📌 งานค้าง',      badgeClass:'badge-pending',lineClass:'line-pending'},
   {id:'doing',  label:'⚡ กำลังดำเนินการ',badgeClass:'badge-doing',  lineClass:'line-doing'},
-  {id:'done',   label:'🎉 สำเร็จแล้ว',   badgeClass:'badge-done',   lineClass:'line-done'},
+  {id:'done',   label:'🎉 ดำเนินการเรียบร้อย',   badgeClass:'badge-done',   lineClass:'line-done'},
 ];
 let draggingId=null, addingKCol=null, addKTag={pending:'dev',doing:'dev',done:'dev'};
 
